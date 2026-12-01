@@ -1,4 +1,4 @@
-# Survivor bots
+# Bots
 
 Bots live entirely on the server (`server.dll` / `server.so`). They add no networked variables, so players connect with the regular client.
 
@@ -9,7 +9,7 @@ zm_bot_quota 4          // bots fill the game up to 4 players (real players + bo
 zm_bot_difficulty 1     // 0 easy, 1 normal, 2 hard, 3 expert
 ```
 
-When a single player joins, they become the Zombie Master and the bots play survivors. When no real player is left, the bots are kicked (`zm_bot_quota_keep_empty 1` changes that).
+When a single player joins, they become the Zombie Master and the bots play survivors (see `zm_bot_allow_zm` for the other way round). When no real player is left, the bots are kicked (`zm_bot_quota_keep_empty 1` changes that).
 
 The map needs a `.nav` file. Official maps have one, navs for custom maps are in the `zmr-map-configs` repository (`custom/navs`). Without a nav mesh the bots only stand still and shoot.
 
@@ -23,6 +23,7 @@ The map needs a `.nav` file. Official maps have one, navs for custom maps are in
 | `zm_bot_difficulty` | 1 | Accuracy, reaction time, headshots and the behaviours listed below |
 | `zm_bot_objectives` | 1 | Bots complete map objectives |
 | `zm_bot_loot` | 1 | Bots pick up weapons and ammo |
+| `zm_bot_allow_zm` | 0 | Can a bot be the Zombie Master? 0 = no, 1 = like any player, 2 = a bot is always the ZM (when there is one) and real players play survivors |
 | `zm_bot_latejoin` | 1 | A bot added mid-round spawns as a survivor right away |
 | `zm_bot_personality` | 1 | Every new bot gets a random personality (aggression, caution). 0 = all bots behave the same |
 | `zm_bot_stats` | 0 | 1 = print `[ZMBot] stats:` at the end of the round (time, deaths, damage taken, shots), useful for comparing AI changes |
@@ -132,6 +133,20 @@ Every new bot rolls **aggression** and **caution** (0 to 1, `zm_bot_personality 
 
 With `zm_bot_debug 1` a bot prints its personality when it spawns.
 
+## Bot as the Zombie Master
+
+`zm_bot_allow_zm 1` lets a bot be picked as the ZM like any player. With `zm_bot_allow_zm 2` a bot is always the ZM (when there is one) and real players play survivors. The logic is in `bots/zmr_bot_zmbrain.cpp`, called from the bot manager.
+
+- **Victim:** the most isolated or wounded survivor (with a bonus for the current victim, so it doesn't jump between targets).
+- **Waves:** the bot saves resources (4 to 10 shamblers depending on difficulty, more with more survivors), then queues a wave at the spawner closest to the victim but out of the survivors' sight. The mix depends on how the survivors are positioned: banshees against spread out survivors, hulks (and immolators from hard) against a tight group. The limit of live zombies grows with difficulty.
+- **Herding:** every 3 s, zombies that don't see anyone are ordered to move near the victim.
+- **Traps:** an `info_manipulate` is triggered when a survivor comes within 256u of the trap button (on low difficulty the bot often forgets about them).
+- `zm_bot_debug 1` logs victim choice, waves and traps (`[ZMBot ZM]`).
+
+Test (zm_docksofthedead, hard, 3 survivor bots against a ZM bot): the ZM bot won the round after 165 s.
+
+Not done yet: ambushes, hidden spawns, banshee ceiling ambushes, rally points, and traps whose effect is far from the button.
+
 ## Testing
 
 - `zm_bot_stats 1` prints a summary at the end of every round.
@@ -142,4 +157,5 @@ With `zm_bot_debug 1` a bot prints its personality when it spawns.
 - `src/game/server/zmr/bots/`: quota and commands (`zmr_bot_manager`), map knowledge (`zmr_bot_mapknowledge`), team and leader (`zmr_bot_squad`), danger map, tactics, weapon profiles, cvars.
 - `src/game/server/zmr/npcs/sched/zmr_survivor_objective.*`: autonomy (objectives, loot, exploration, getting unstuck).
 - `src/game/server/zmr/npcs/sched/zmr_survivor_throw.*`: grenade throwing.
-- Changed: `zmr_playerbot.*` (target selection, difficulty-based aiming, friendly fire, carrying items, damage reaction), `zmr_survivor_combat/follow/attack_*`, `zmr_gamerules.cpp` (a bot is never picked as the ZM), `npcr_player.*` (jump button).
+- `src/game/server/zmr/bots/zmr_bot_zmbrain.*`: bot as the Zombie Master.
+- Changed: `zmr_playerbot.*` (target selection, difficulty-based aiming, friendly fire, carrying items, damage reaction), `zmr_survivor_combat/follow/attack_*`, `zmr_gamerules.cpp` (a bot is picked as the ZM only when `zm_bot_allow_zm` allows it), `npcr_player.*` (jump button).

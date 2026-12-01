@@ -155,6 +155,8 @@ $Project "Server (ZMR)"
 				$File	"zmr\bots\zmr_bot_tactics.h"
 				$File	"zmr\bots\zmr_bot_weapons.cpp"
 				$File	"zmr\bots\zmr_bot_weapons.h"
+				$File	"zmr\bots\zmr_bot_zmbrain.cpp"
+				$File	"zmr\bots\zmr_bot_zmbrain.h"
 			}
 			$Folder "NPCs"
 			{

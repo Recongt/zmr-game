@@ -10,6 +10,7 @@
 #include "zmr_bot_mapknowledge.h"
 #include "zmr_bot_squad.h"
 #include "zmr_bot_weapons.h"
+#include "zmr_bot_zmbrain.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -66,6 +67,7 @@ void CZMBotManager::LevelInitPostEntity()
     m_bWasRoundEnd = false;
     ResetStats();
     g_ZMBotDangerMap.Reset();
+    g_ZMBotZMBrain.Reset();
 
     ZMBotWeapons::Load();
 
@@ -90,6 +92,7 @@ void CZMBotManager::FrameUpdatePostEntityThink()
     g_ZMBotMapKnowledge.Update();
     g_ZMBotSquad.Update();
     g_ZMBotDangerMap.Update();
+    g_ZMBotZMBrain.Update();
 
     // Round boundaries for the stats.
     CZMRules* pRules = ZMRules();
@@ -101,6 +104,7 @@ void CZMBotManager::FrameUpdatePostEntityThink()
         // New round. Old dangers mean nothing now.
         ResetStats();
         g_ZMBotDangerMap.Reset();
+        g_ZMBotZMBrain.Reset();
     }
     m_bWasRoundEnd = bRoundEnd;
 }
@@ -110,8 +114,16 @@ bool CZMBotManager::CanBeChosenAsZM( CZMPlayer* pPlayer )
     if ( !pPlayer )
         return false;
 
-    // Bots only know how to play as survivors.
-    return !pPlayer->IsBot();
+    if ( pPlayer->IsBot() )
+    {
+        return zm_bot_allow_zm.GetBool();
+    }
+
+    // 2 = a bot always plays the ZM (when there is one), real players get to be survivors.
+    if ( zm_bot_allow_zm.GetInt() >= 2 && GetNumBots() > 0 )
+        return false;
+
+    return true;
 }
 
 int CZMBotManager::GetNumRealPlayers()
@@ -188,8 +200,8 @@ CZMPlayerBot* CZMBotManager::AddBot( const char* name, int team )
         team = ( zm_bot_latejoin.GetBool() && pRules && !pRules->IsInRoundEnd() ) ? ZMTEAM_HUMAN : ZMTEAM_SPECTATOR;
     }
 
-    // Bots only know how to play as survivors.
-    if ( team == ZMTEAM_ZM )
+    // Don't put a bot on the ZM team without the AI to back it up.
+    if ( team == ZMTEAM_ZM && !zm_bot_allow_zm.GetBool() )
         team = ZMTEAM_HUMAN;
 
     if ( pBot->GetTeamNumber() != team )

@@ -8,6 +8,7 @@ extern ConVar zm_bot_quota;
 extern ConVar zm_bot_quota_mode;
 extern ConVar zm_bot_quota_keep_empty;
 extern ConVar zm_bot_difficulty;
+extern ConVar zm_bot_allow_zm;
 extern ConVar zm_bot_debug;
 extern ConVar zm_bot_objectives;
 extern ConVar zm_bot_loot;

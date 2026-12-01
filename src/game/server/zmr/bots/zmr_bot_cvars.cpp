@@ -9,6 +9,7 @@ ConVar zm_bot_quota( "zm_bot_quota", "0", FCVAR_NOTIFY, "Bots fill the server un
 ConVar zm_bot_quota_mode( "zm_bot_quota_mode", "fill", FCVAR_NOTIFY, "fill = bots + real players = quota, fixed = always quota bots." );
 ConVar zm_bot_quota_keep_empty( "zm_bot_quota_keep_empty", "0", FCVAR_NOTIFY, "Keep bots in an empty server (no real players)." );
 ConVar zm_bot_difficulty( "zm_bot_difficulty", "1", FCVAR_NOTIFY, "0 = easy, 1 = normal, 2 = hard, 3 = expert", true, 0.0f, true, 3.0f );
+ConVar zm_bot_allow_zm( "zm_bot_allow_zm", "0", FCVAR_NOTIFY, "Can bots be picked as the Zombie Master? 0 = no, 1 = like any player, 2 = a bot always plays the ZM when there is one." );
 ConVar zm_bot_debug( "zm_bot_debug", "0", 0, "1 = log decisions, 2 = + draw goals/paths, 3 = + draw everything" );
 ConVar zm_bot_objectives( "zm_bot_objectives", "1", FCVAR_NOTIFY, "Do survivor bots try to complete map objectives?" );
 ConVar zm_bot_loot( "zm_bot_loot", "1", FCVAR_NOTIFY, "Do survivor bots pick up weapons and ammo?" );
